@@ -22,13 +22,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: little-wilds-safari
-          repository: nthonyagu-ux/little-wilds
-          run-id: ${{ inputs.run_id || '48439814019' }}
-          github-token: ${{ secrets.PLAYTEST_READ_TOKEN }}
-          path: site
+      - name: Retrieve compiled public playtest package
+        run: |
+          curl --fail --location --silent --show-error 'https://sdmntprcentralus.oaiusercontent.com/files/00000000-2c54-81f5-8a0e-991a406f3371/raw?se=2026-12-10T02%3A05%3A33Z&sp=r&sv=2026-06-06&sr=b&scid=557f7750-2dc9-5969-ae71-2c55b9fc42f0&skoid=6174e06a-818a-4ff5-b6f0-d683c3377d0a&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-10T00%3A35%3A14Z&ske=2026-12-11T00%3A35%3A14Z&sks=b&skv=2026-06-06&sig=W87VznEZahgaQGJvFpXci8hg3k%2ByAKxns7FA86Xq6hs%3D' -o /tmp/playtest.zip
+          mkdir -p site
+          unzip -q /tmp/playtest.zip -d site
       - name: Validate compiled build
         run: |
           test -s site/index.html
