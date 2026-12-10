@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Retrieve compiled public playtest package
         run: |
-          curl --fail --location --silent --show-error 'https://sdmntprcentralus.oaiusercontent.com/files/00000000-a160-81f5-8b80-980c2f93afd7/raw?se=2026-12-10T02%3A19%3A37Z&sp=r&sv=2026-06-06&sr=b&scid=610b67bb-fd56-5292-a761-f75b62656cc9&skoid=6174e06a-818a-4ff5-b6f0-d683c3377d0a&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-10T00%3A37%3A27Z&ske=2026-12-11T00%3A37%3A27Z&sks=b&skv=2026-06-06&sig=QtfUfDOJLDPHVc2WKcIpOvlsQarN9XXdVqRfQGxrJoM%3D' -o /tmp/playtest.zip
+          curl --fail --location --silent --show-error 'https://sdmntprcentralus.oaiusercontent.com/files/00000000-3b58-81f5-9bde-eb6021c59380/raw?se=2026-12-10T02%3A45%3A09Z&sp=r&sv=2026-06-06&sr=b&scid=530945de-6415-56ee-b950-786845193421&skoid=6174e06a-818a-4ff5-b6f0-d683c3377d0a&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-10T01%3A13%3A08Z&ske=2026-12-11T01%3A13%3A08Z&sks=b&skv=2026-06-06&sig=tPEB3UmcUHNO6LqVa7qtDqAxvX9OB9w4M0sTxFu2dU0%3D' -o /tmp/playtest.zip
           mkdir -p site
           unzip -q /tmp/playtest.zip -d site
       - name: Validate compiled build
