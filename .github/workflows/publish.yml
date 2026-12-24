@@ -7,7 +7,7 @@ on:
       run_id:
         description: Successful private Safari build run ID
         required: true
-        default: "48439814019"
+        default: "51468874599"
 permissions:
   contents: read
   pages: write
@@ -22,11 +22,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Retrieve compiled public playtest package
+      - name: Verify private build and regression checks
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_BUILD_TOKEN }}
+          RUN_ID: ${{ inputs.run_id || '51468874599' }}
         run: |
-          curl --fail --location --silent --show-error 'https://sdmntprnorthcentralus.oaiusercontent.com/files/00000000-9d14-822f-ae77-a8790f996c04/raw?se=2026-12-10T21%3A38%3A04Z&sp=r&sv=2026-06-06&sr=b&scid=8fd2d5a2-41d2-5b0f-95e6-c0b3bb48a45a&skoid=f28c0102-4d9d-4950-baf0-4a8e5f6cf9d4&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-10T15%3A54%3A50Z&ske=2026-12-11T15%3A54%3A50Z&sks=b&skv=2026-06-06&sig=ZdjLdjXfPbEOhqD8RfAGXLV6vq5tA54CWZ81%2BNOQMRY%3D' -o /tmp/playtest.zip
-          mkdir -p site
-          unzip -q /tmp/playtest.zip -d site
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::Configure PRIVATE_BUILD_TOKEN with Actions read access to the private repository"; exit 1; }
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          repo=nthonyagu-ux/little-wilds
+          run=$(gh api "repos/$repo/actions/runs/$RUN_ID")
+          echo "$run" | jq -e '.conclusion == "success" and .name == "Safari test build" and .head_branch == "development/godot"' >/dev/null
+          sha=$(echo "$run" | jq -r .head_sha)
+          gh api "repos/$repo/actions/runs?head_sha=$sha&per_page=100" | jq -e '.workflow_runs | any(.name == "Godot regression tests" and .conclusion == "success")' >/dev/null
+      - name: Retrieve compiled public playtest package
+        uses: actions/download-artifact@v4
+        with:
+          name: little-wilds-safari
+          repository: nthonyagu-ux/little-wilds
+          run-id: ${{ inputs.run_id || '51468874599' }}
+          github-token: ${{ secrets.PRIVATE_BUILD_TOKEN }}
+          path: site
       - name: Validate compiled build
         run: |
           test -s site/index.html
